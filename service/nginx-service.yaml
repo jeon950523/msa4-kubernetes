@@ -7,11 +7,10 @@ spec:
   # NodePort: 쿠버네티스 내부에서 해당 서비스에 접속하기 위한 포트를 열고, 클러스터 외부에서 접근 가능하도록 설정
   # ClusterIP: 쿠버네티스 내부에서만 접근 가능하도록 설정, 내부 접근가능한 IP부여해줌
   # LoadBalancer: 클라우드 환경에서 외부 로드밸런서(AWS의 LB)를 생성하여 외부에서 접근 가능하도록 설정
-  type: NodePort   # 서비스 타입을 NodePort로 지정
+  type: LoadBalancer   
   selector:
     app: nginx-app   # 디플로이먼트의 `spec.template.metadata.labels.app`이 `app: nginx-app`으로 시작하고, 실행되고있는 파드와 연결
   ports:
   - protocol: TCP
     targetPort: 80   # 서비스가 연결할 파드의 포트 지정
-    port: 80   # 쿠버네티스 내부에서 서비스에 접근할 수 있는 포트 지정
-    nodePort: 30080   # 외부에서 접근할 수 있는 포트 지정, 30000~32767 사이의 포트 지정 가능
+    port: 30080   # 쿠버네티스 내부에서 서비스에 접근할 수 있는 포트 지정

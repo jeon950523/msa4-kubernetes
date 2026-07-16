@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: db-pv   # PV 이름 지정 
+spec:
+    storageClassName: db-storage   # PV를 사용할 PVC가 지정한 storageClassName과 동일해야 함
+    persistentVolumeReclaimPolicy: Retain   # PV를 사용하던 PVC가 삭제되었을 때 PV를 어떻게 처리할지 지정
+      # Retain: PVC가 삭제되어도 PV는 남아있음, Realese 상태로 변함,다른PVC가 즉시 재사용할수 없는상태 
+      # Recycle: PV를 재사용 가능하도록 초기화 후 재사용, 
+      # Delete: PV를 삭제
+    capacity:
+      storage: 10Gi   # PV의 용량 지정
+    accessModes:   # 동시에 얼마나 많은 노드가 어떤 권한으로 접근시킬지에 대한 설정
+      - ReadWriteOnce   # 1개의 노드에서만 읽기/쓰기 가능, ReadWriteMany: 여러 노드에서 읽기/쓰기 가능, ReadOnlyMany: 여러 노드에서 읽기만 가능
+
+# -- 이하 실제 스토리지 설정(물리) --
+# 현업에서는 NFS와 같은 네트워크 스토리지(스토리지 서버, 클라우드 스토리지 등)와 연동하여 PV를 생성하는 경우가 많음
+# 현 공부단계에서는 구축의 편의성을 위해 `hostPath`, `local`을 사용하여 PV를 생성함
+# --------------------------------
+    local:   # pv의 저장소를 로컬 볼륨 타입으로 지정
+      path: "/var/tmp/mysql-storage"   # PV가 사용할 실제 스토리지 경로 지정, 노드의 로컬 디스크를 사용
+    nodeAffinity:   # PV가 특정 노드에서만 사용되도록 강제 설정
+      required:   # Hard Rule 지정, 이 조건이 충족되지 못하면 파드는 Pending 상태로 남아있음
+        nodeSelectorTerms:   # 대상을 선택하기 위한 상세조건들의 리스트
+        - matchExpressions:
+            - key: kubernetes.io/hostname   # 노드의 hostname이, 비교할 노드의 라벨 키, 노드의 고유명을 그대로 사용
+              operator: In   # 연산자 지정, In: 지정한 값과 일치하는 노드, NotIn: 지정한 값과 일치하지 않는 노드, Exists: 라벨 키가 존재하는 노드, DoesNotExist: 라벨 키가 존재하지 않는 노드
+              values:   # 실제 비교할 값
+                - desktop-worker   # desktop-worker인 노드에서만 PV를 사용하도록 설정, 노드의 실제 이름

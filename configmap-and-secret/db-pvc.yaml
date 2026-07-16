@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-pvc
+spec:
+  storageClassName: db-storage
+  accessModes:
+    - ReadWriteOnce
+  resources:   # PVC가 PV에요청하는 스토리지 용량 지정, PV의 `spec.capacity.storage`보다 작거나 같아야 함
+    requests:
+      storage: 10Gi   # PV에 설정한 크기보다 작거나 같아야함, 아니면 에러
